@@ -1,0 +1,61 @@
+\section{Data and descriptive statistics}
+\label{sec:data}
+
+\subsection{Sources}
+\label{sec:data-sources}
+
+Data were downloaded from Eurostat on 14 December 2026.
+These data are: general government gross debt (\texttt{gov\_10dd\_edpt1}, sector S13), central government gross debt (\texttt{gov\_10dd\_edpt1}, sector S1311), the real GDP growth rate (\texttt{nama\_10\_gdp}) and HICP inflation (\texttt{prc\_hicp\_aind}).
+The countries studied are the 27 European Union member states contained in the Eurostat database.
+
+\subsection{Descriptive statistics}
+\label{sec:data-desc}
+
+The short description of the statistics in \cref{tab:desc} shows large standard deviations for the four variables observed.
+These large SDs invite questions about the role of debt in explaining the other variables.
+The differences are larger and more visible for real GDP growth when countries are grouped by their debt ratio (\cref{tab:t1}).
+A first observation is that average growth decreases as the debt ratio increases; the pattern is confirmed when we focus on the median.
+
+\cref{fig:fig1} shows the debt ratio of each country in 2024 and the evolution of real debt between 2007 and 2024.
+All countries have increased their debt compared with 2007, but only six of them are above the 90\% threshold set by the original paper.
+
+\begin{table}[H]
+  \centering
+  \caption{Descriptive statistics, 27 EU countries, 1996--2024}
+  \label{tab:desc}
+  \small
+  \begin{tabular}{llrrrr}
+    \toprule
+    Period & Variable & N & Mean & SD & Median \\
+    \midrule
+    \rrrows{desc_summary}{6}
+    \bottomrule
+  \end{tabular}
+  \rrnotes{Country-years with real GDP growth and general government debt. Central government debt: available country-years only. Debt in \% of GDP; growth and inflation in \%. Source: Eurostat.}
+\end{table}
+
+% Figure 1 and Table 2 side by side
+\begin{figure}[tbp]
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \captionof{figure}{Cumulative increase in real public debt, 2007--2024, 27 EU countries (Figure 1 of the original paper)}\label{fig:fig1}
+    \rrgraphic{fig1_2024}
+    \rrnotes{General government gross debt deflated by the GDP deflator (debt/GDP times the real GDP index), 2007 = 100. Right column: general government debt/GDP in 2024. Dark bars: countries with an EU/IMF financial assistance programme in 2008--2013 (Cyprus, Greece, Hungary, Ireland, Latvia, Portugal, Romania, Spain); black bars: group averages. Source: Eurostat.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.5\linewidth}
+    \centering
+    \captionof{table}{Real GDP growth as the level of government debt varies, 27 EU countries, 1996--2024 (Table 1 of the original paper)}\label{tab:t1}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.95}
+    \begin{tabular}{lHrrrr}
+      \toprule
+      & & \multicolumn{4}{c}{Gen. gov. debt/GDP} \\
+      \cmidrule(lr){3-6}
+      Country & & $<$30\% & 30--60\% & 60--90\% & $\geq$90\% \\
+      \midrule
+      \rrrows{table1_2024}{6}
+      \bottomrule
+    \end{tabular}
+    \rrnotes{Average annual real GDP growth (\%) by bin of general government debt/GDP, 1996--2024 (Denmark: 2000--2024; Malta: 2001--2024). n.a.: no observation in the bin. Average and median over the country averages. Source: Eurostat.}
+  \end{minipage}
+\end{figure}

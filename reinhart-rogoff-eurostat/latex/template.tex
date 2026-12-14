@@ -1,0 +1,192 @@
+% =============================================================================
+% Growth and Debt: Were Reinhart & Rogoff Right?
+% A reproduction and update of Reinhart and Rogoff (2010), "Growth in a Time of Debt"
+% Romain Albert
+%
+% Multi-file version (this folder, latex/):
+%     pdflatex main ; bibtex main ; pdflatex main ; pdflatex main
+% Text:    sections/*.tex      (one file per section)
+% Tables:  tables/*.tex        (rows written by reproduction.do)
+% Figures: figures/pgf_figures.tex (drawn in LaTeX), else ../output/*.png
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+
+% -----------------------------------------------------------------------------
+% 1. Packages
+% -----------------------------------------------------------------------------
+% Fonts and language
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+% Page layout
+\usepackage[margin=2.2cm, headheight=14pt]{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+% Tables, figures and captions
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}       % [H]: keep a figure or table exactly where it is written
+\usepackage{placeins}
+\usepackage[font=small, labelfont=bf, labelsep=period, skip=6pt]{caption}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+% Citations and cross-references
+\usepackage[round, authoryear]{natbib}
+\usepackage{pdftexcmds}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}   % \cref{fig:fig2} -> "Figure 2"
+
+% -----------------------------------------------------------------------------
+% 2. PDF metadata and colours
+% -----------------------------------------------------------------------------
+\hypersetup{
+  hidelinks,
+  pdftitle    = {Growth and Debt: Were Reinhart and Rogoff Right?},
+  pdfauthor   = {Romain Albert},
+  pdfsubject  = {Reproduction and update of Reinhart and Rogoff (2010)},
+  pdfkeywords = {public debt, economic growth, reproduction, Reinhart, Rogoff}
+}
+% Figures are printed in grey scale (names kept from the colour version)
+\colorlet{rrblue}{black}
+\colorlet{rrorange}{black!70}
+\colorlet{rrred}{black!80}
+\colorlet{rrlilac}{black!35}
+
+% -----------------------------------------------------------------------------
+% 3. Layout
+% -----------------------------------------------------------------------------
+% Text
+\setstretch{1.15}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.2ex plus .5ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{1ex plus .4ex}{0.4ex}
+
+% Tables
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{5pt}
+% Column type H: hides a column (used for the Period column of the generated rows)
+\newcolumntype{H}{>{\setbox0=\hbox\bgroup}l<{\egroup}@{}}
+
+% Floats and captions
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{2}
+\setcounter{totalnumber}{3}
+\setlength{\intextsep}{8pt}
+\captionsetup{font={small,singlespacing}}
+\setlength{\abovecaptionskip}{4pt}
+
+% Running header: title on the left, author on the right; page number below
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Growth and Debt: Were Reinhart \& Rogoff Right?}
+\fancyhead[R]{\small Romain Albert}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% -----------------------------------------------------------------------------
+% 4. Helper commands
+% -----------------------------------------------------------------------------
+% \rrnotes{text}: "Notes:" paragraph below a table or figure
+\newcommand{\rrnotes}[1]{%
+  \par\smallskip
+  \begin{minipage}{\linewidth}\footnotesize\textit{Notes:} #1\end{minipage}}
+
+% \rrgraphic{name}: draws figure <name> from the pgfplots data (section 5);
+% otherwise uses <name>.png from ../output/ or figures/; otherwise a gray box
+\newcommand{\rrgraphic}[2][\linewidth]{%
+  \ifcsname rrpgf@#2\endcsname
+    \csname rrpgf@#2\endcsname
+  \else
+  \IfFileExists{../output/#2.png}{\includegraphics[width=#1]{../output/#2.png}}{%
+  \IfFileExists{figures/#2.png}{\includegraphics[width=#1]{figures/#2.png}}{%
+  \fbox{\parbox[c][4.5cm][c]{0.85\linewidth}{\centering\small
+    Figure \texttt{\detokenize{#2}.png} not found.\\
+    Run \texttt{reproduction.do}, or copy the file into \texttt{latex/figures/}.}}}}%
+  \fi}
+
+% \rrfigure{name}{caption}{label}{notes}: a full-width figure, placed here
+\newcommand{\rrfigure}[4]{%
+  \begin{figure}[H]
+    \centering
+    \caption{#2}\label{#3}
+    \rrgraphic{#1}
+    \rrnotes{#4}
+  \end{figure}}
+
+% Table rows produced by reproduction.do:  \rrrows{file name without .tex}{number of columns}
+% tables/ holds a placeholder for each file; reproduction.do (section 12) overwrites it.
+% If the file is missing, a one-line note is printed instead (no compile error).
+\makeatletter
+\newcommand{\rrrows}[2]{%
+  \ifnum0\pdf@filesize{tables/#1.tex}>0
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi
+  {\@@input tables/#1.tex }%
+  {\multicolumn{#2}{l}{\textit{Rows not generated yet: run reproduction.do (\detokenize{#1}.tex).}}\\}}
+
+% Section file: skipped with a note if it was not uploaded
+\newcommand{\rrsection}[1]{%
+  \IfFileExists{sections/#1.tex}{\input{sections/#1}}{%
+    \par\noindent\fbox{\parbox{0.95\linewidth}{\small File \texttt{sections/\detokenize{#1}.tex} not found:
+    upload the whole \texttt{latex} folder (or latex.zip).}}\par}}
+\makeatother
+
+% -----------------------------------------------------------------------------
+% 5. Figure data (generated by tools/latex_from_results.py: do not edit by hand)
+% -----------------------------------------------------------------------------
+\IfFileExists{figures/pgf_figures.tex}{\input{figures/pgf_figures.tex}}{}
+
+% =============================================================================
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% Title and abstract
+% -----------------------------------------------------------------------------
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries Growth and Debt: Were Reinhart \& Rogoff Right?\par}
+  \vspace{0.4em}
+  {\large A reproduction and update of \citet{reinhart2010growth}\par}
+  \vspace{0.8em}
+  {\large Romain Albert\footnote{Master's student, UCLouvain. This is personal work. The views expressed are the author's own and do not necessarily reflect those of the Economics School of Louvain (ESL) or UCLouvain. Replication package: \url{https://github.com/albarom-maker/Personnal-work-RA/tree/main/reinhart-rogoff-eurostat}.}\par}
+  \vspace{0.3em}
+  {\small This version: \today\par}
+\end{center}
+\vspace{0.5em}
+\begin{abstract}
+\noindent This work is a European update of \citet{reinhart2010growth}.
+I apply a similar method to publicly available data from Eurostat.
+The question asked is: ``Does a high debt level reduce growth?''
+This question is particularly important in the current economic context.
+The data show a tendency towards slower growth when a country's debt level is high.
+However, the method does not allow any causal assessment and raises more questions than it answers.
+
+\smallskip
+\noindent\textbf{Keywords:} public debt, economic growth, debt thresholds, reproduction.\\
+\noindent\textbf{JEL classification:} E62, H63, O40.\footnote{E62: Fiscal Policy; Modern Monetary Theory. H63: Debt; Debt Management; Sovereign Debt. O40: Economic Growth and Aggregate Productivity: General.}
+\end{abstract}
+
+\rrsection{1_question}
+\rrsection{2_data}
+\rrsection{3_method}
+\rrsection{4_results}
+\rrsection{5_conclusion}
+
+\bibliographystyle{apalike}
+\bibliography{references}
+
+\appendix
+\rrsection{appendix}
+
+\end{document}
